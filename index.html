@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MyPeriodTracking Free Tracker</title>
+<style>
+:root{--bg:#FFF8FA;--card:#fff;--ink:#4A1942;--mut:#5F5560;--line:#F8BBD0;--rose:#C2185B;--soft:#FCE9F0;--hd:#4A1942;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b0e19;--card:#2a1626;--ink:#fbe3ee;--mut:#cdb5c4;--line:#5a2c52;--rose:#f06aa0;--soft:#3a1d35;--hd:#2a1226;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b0e19;--card:#2a1626;--ink:#fbe3ee;--mut:#cdb5c4;--line:#5a2c52;--rose:#f06aa0;--soft:#3a1d35;--hd:#2a1226;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:84px;-webkit-text-size-adjust:100%}
+.hero{background:var(--hd);color:#fff;padding:22px 18px 26px;position:relative;overflow:hidden;border-radius:0 0 26px 26px}
+.hero:after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:#C2185B;opacity:.9}
+.hero small{display:block;color:#F8BBD0;font-weight:700;letter-spacing:.08em;font-size:11px;position:relative;z-index:1}
+.hero h1{margin:6px 0 2px;font-size:26px;position:relative;z-index:1}
+.hero p{margin:0;color:#FCE9F0;font-size:14px;position:relative;z-index:1}
+main{padding:16px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-size:12px;font-weight:700;color:var(--rose);margin:10px 0 4px;letter-spacing:.04em}
+input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--rose);border-color:var(--rose)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;font-size:15px;background:var(--rose);color:#fff;margin-top:10px;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--soft);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--rose)}
+.stat span{font-size:11px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--rose);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--rose);color:#fff;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.cnt{font-size:12px;color:#fff;background:var(--rose);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.cal{display:grid;grid-template-columns:1fr repeat(7,34px);gap:5px;align-items:center;margin-bottom:6px;font-size:14px}
+.cal .h{font-size:11px;color:var(--mut);text-align:center;font-weight:700}
+.dot{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:#fff;font:inherit;padding:0;cursor:pointer}
+.dot.on{background:var(--rose);border-color:var(--rose)}
+.note{font-size:12px;color:var(--mut);margin:8px 2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:700;padding:10px 4px;border-radius:12px;cursor:pointer}
+nav button.on{background:var(--soft);color:var(--rose)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--hd);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="hero"><small>MYPERIODTRACKING | FREE</small><h1>My Free Tracker</h1><p>A basic period tracker and a self-care checklist.</p></div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<script>
+var KEY='mpt_free_v1';
+var WA='971558861463';/* Type your WhatsApp number here with country code and no plus or spaces, for example 971500000000 */
+var SC=['Drink enough water','Gentle movement or stretching','Eat regular, balanced meals','Sleep enough','Rest or quiet time','Fresh air or sunlight','Write one line in my journal','Talk to someone I trust'];
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var FLOW=['Light','Medium','Heavy'];
+var TABS=[['trk','Tracker'],['sc','Self-care'],['join','Join us']];
+function blank(){return {s:'',e:'',f:'',n:''};}
+function def(){return {p:[blank()],w:1,sc:{},pr:'',tab:'trk'};}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r),d=def();for(var k in o)d[k]=o[k];return d;}}catch(e){}return def();}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function E(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(function(){t.className='';},1800);}
+function diff(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);}
+function fmt(s){if(!s)return '-';var d=new Date(s+'T00:00:00');return isNaN(d)?'-':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function plen(p){return (p.s&&p.e&&diff(p.s,p.e)>=0)?diff(p.s,p.e)+1:'';}
+function clen(i){if(i<1)return '';var a=S.p[i-1].s,b=S.p[i].s;if(!a||!b)return '';var d=diff(a,b);return d>0?d:'';}
+function avg(a){a=a.filter(function(x){return x!=='';});if(!a.length)return '';var t=0;a.forEach(function(x){t+=x;});return Math.round(t/a.length*10)/10;}
+function stats(){
+ var pl=S.p.map(plen),cl=S.p.map(function(p,i){return clen(i);}),ls='';
+ S.p.forEach(function(p){if(p.s&&p.s>ls)ls=p.s;});
+ var ac=avg(cl),next='';
+ if(ls&&ac!==''){var d=new Date(ls+'T00:00:00');d.setDate(d.getDate()+Math.round(ac));next=d.toISOString().slice(0,10);}
+ return {pl:pl,cl:cl,ap:avg(pl),ac:ac,ls:ls,next:next};
+}
+function wk(w){var n=0;for(var i=0;i<SC.length;i++)for(var d=0;d<7;d++)if(S.sc[w+'-'+i+'-'+d])n++;return n;}
+function nav(){document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button data-a="tab:'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('');}
+function vTrk(){
+ var st=stats(),h='<div class="card"><h2>My summary</h2><div class="stats">'+
+ '<div class="stat"><b>'+(st.ap===''?'-':st.ap)+'</b><span>average period length (days)</span></div>'+
+ '<div class="stat"><b>'+(st.ac===''?'-':st.ac)+'</b><span>average cycle length (days)</span></div>'+
+ '<div class="stat"><b style="font-size:15px">'+fmt(st.ls)+'</b><span>last period start</span></div>'+
+ '<div class="stat"><b style="font-size:15px">'+fmt(st.next)+'</b><span>next period (rough guess)</span></div></div>'+
+ '<div class="note">The next date is only a rough guess from your own past dates. Every cycle is different. This is not medical advice.</div></div>';
+ S.p.forEach(function(p,i){
+  var l=plen(p),c=clen(i);
+  h+='<div class="card"><div class="row"><h2 style="margin:0">Period '+(i+1)+'</h2><span class="cnt">'+(l!==''?l+' days':'add dates')+'</span></div>'+
+  '<div class="two"><div><label>FIRST DAY</label><input type="date" data-k="p.'+i+'.s" value="'+E(p.s)+'"></div><div><label>LAST DAY</label><input type="date" data-k="p.'+i+'.e" value="'+E(p.e)+'"></div></div>'+
+  (c!==''?'<div class="note">Cycle length since last period: <b>'+c+' days</b></div>':'')+
+  '<label>FLOW</label><div class="chips">'+FLOW.map(function(f){return '<button class="chip'+(p.f===f?' on':'')+'" data-a="flow:'+i+':'+f+'">'+f+'</button>';}).join('')+'</div>'+
+  '<label>MY NOTES</label><input type="text" data-k="p.'+i+'.n" value="'+E(p.n)+'" placeholder="For example: felt tired on day 1"></div>';
+ });
+ if(S.p.length<12)h+='<button class="btn" data-a="add">Add another period</button>';
+ if(S.p.length>1)h+='<button class="btn alt" data-a="rem">Remove last period</button>';
+ return h+'<div class="note">Enter your oldest period first and the newest last.</div>';
+}
+function vSc(){
+ var w=S.w,h='<div class="card"><div class="chips">';
+ for(var i=1;i<=4;i++)h+='<button class="chip'+(i===w?' on':'')+'" data-a="wk:'+i+'">Week '+i+'</button>';
+ h+='</div></div><div class="card"><div class="row"><h2 style="margin:0">Week '+w+'</h2><span class="cnt">'+wk(w)+' of '+(SC.length*7)+'</span></div><div class="cal"><span></span>'+DAYS.map(function(d){return '<span class="h">'+d+'</span>';}).join('')+'</div>';
+ SC.forEach(function(t,i){
+  h+='<div class="cal"><span>'+t+'</span>';
+  for(var d=0;d<7;d++)h+='<button class="dot'+(S.sc[w+'-'+i+'-'+d]?' on':'')+'" data-a="tick:'+i+':'+d+'" aria-label="'+t+' '+DAYS[d]+'">'+(S.sc[w+'-'+i+'-'+d]?'&#10003;':'')+'</button>';
+  h+='</div>';
+ });
+ h+='</div><div class="card"><h2>My self-care promise this month</h2><textarea data-k="pr" placeholder="Write one kind promise to yourself">'+E(S.pr)+'</textarea></div>';
+ return h;
+}
+function vJoin(){
+ return '<div class="card"><h2>Want more support?</h2><div class="note" style="margin:0 0 6px">The paid plans give you a daily journal, a habit tracker, cycle activities, weekly challenges, educational messages and personal check-ins with your coach.</div><button class="btn" data-a="wa">Ask about the plans on WhatsApp</button></div>'+
+ '<div class="card"><h2>Good to know</h2><div class="note" style="margin:0">Everything you type is saved only on this phone. If you change phone or clear your browser, it is lost. Open this page in Chrome or Safari and use Add to Home Screen to keep it handy.</div></div>'+
+ '<div class="note">General wellness tracking only. It is not medical advice, diagnosis or treatment. If you are worried about your cycle or your health, please speak to a licensed healthcare provider.</div>';
+}
+function render(){
+ var v={trk:vTrk,sc:vSc,join:vJoin}[S.tab]||vTrk;
+ document.getElementById('app').innerHTML=v();nav();
+}
+function setP(p,v){var k=p.split('.'),o=S;for(var i=0;i<k.length-1;i++){o=o[k[i]];}o[k[k.length-1]]=v;}
+document.addEventListener('input',function(e){
+ var t=e.target,k=t.getAttribute&&t.getAttribute('data-k');if(!k)return;
+ setP(k,t.value);save();
+ if(t.type==='date')render();
+});
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;
+ var p=b.getAttribute('data-a').split(':'),a=p[0];
+ if(a==='tab'){S.tab=p[1];save();render();window.scrollTo(0,0);return;}
+ if(a==='add'){S.p.push(blank());save();render();return;}
+ if(a==='rem'){S.p.pop();save();render();return;}
+ if(a==='flow'){var q=S.p[+p[1]];q.f=(q.f===p[2])?'':p[2];save();render();return;}
+ if(a==='wk'){S.w=+p[1];save();render();return;}
+ if(a==='tick'){var key=S.w+'-'+p[1]+'-'+p[2];if(S.sc[key])delete S.sc[key];else S.sc[key]=true;save();render();return;}
+ if(a==='wa'){try{window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('Hi! I would like to know about the MyPeriodTracking plans.'),'_blank');}catch(x){toast('Could not open WhatsApp');}return;}
+});
+render();
+</script>
+</body>
+</html>
